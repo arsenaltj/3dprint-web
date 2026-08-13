@@ -29,6 +29,7 @@ mkdir "$release_dir"
 rsync -a --delete \
   --exclude .git --exclude .venv --exclude .tmp --exclude instance \
   "$repo/" "$release_dir/"
+chmod 0755 "$release_dir/deploy/backup.sh"
 "$site_root/venv/bin/pip" install --disable-pip-version-check --requirement "$release_dir/requirements.txt"
 
 if [[ -f "$data_dir/3dprint-beer.sqlite3" ]]; then
