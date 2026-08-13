@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from app.content import render_markdown
 from app.db import get_db
+from app.public import RELEASE
 
 
 def test_health(client):
@@ -11,7 +14,26 @@ def test_health(client):
 def test_home_renders(client):
     response = client.get("/")
     assert response.status_code == 200
+    assert "honorMaker" in response.text
     assert "让想法" in response.text
+
+
+def test_release_download_supports_ranges_and_checksum(app, client):
+    payload = b"PK\x03\x04demo-release"
+    release_file = Path(app.config["DOWNLOAD_FOLDER"]) / RELEASE["filename"]
+    release_file.write_bytes(payload)
+
+    response = client.get(f"/downloads/{RELEASE['filename']}", headers={"Range": "bytes=0-3"})
+    assert response.status_code == 206
+    assert response.data == payload[:4]
+    assert response.headers["Accept-Ranges"] == "bytes"
+    assert response.headers["X-Checksum-SHA256"] == RELEASE["sha256"]
+    assert "attachment" in response.headers["Content-Disposition"]
+
+
+def test_unknown_or_missing_release_returns_404(client):
+    assert client.get("/downloads/not-a-release.zip").status_code == 404
+    assert client.get(f"/downloads/{RELEASE['filename']}").status_code == 404
 
 
 def test_public_query_hides_drafts_and_private_content(app, client):

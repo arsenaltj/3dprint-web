@@ -1,9 +1,20 @@
+from pathlib import Path
+
 from flask import Blueprint, abort, current_app, render_template, request, send_from_directory
 
 from .content import render_markdown
 from .db import get_db
 
 bp = Blueprint("public", __name__)
+
+RELEASE = {
+    "filename": "honorMaker-v0.1-Windows-x64.zip",
+    "name": "honorMaker v0.1",
+    "platform": "Windows 10/11 · x64",
+    "version": "v0.1 · 2026-08-13",
+    "size": "148.4 MiB",
+    "sha256": "13909D32EB367E620A3F1A3198817587D2ABAA4FF7A9FBA618544C103FBC78D1",
+}
 
 
 def published_content(kind=None, limit=None):
@@ -29,7 +40,9 @@ def home():
     roadmaps = get_db().execute(
         "SELECT * FROM roadmap WHERE is_public=1 ORDER BY sort_order, id LIMIT 4"
     ).fetchall()
-    return render_template("home.html", roadmaps=roadmaps,
+    release = dict(RELEASE)
+    release["available"] = (Path(current_app.config["DOWNLOAD_FOLDER"]) / RELEASE["filename"]).is_file()
+    return render_template("home.html", roadmaps=roadmaps, release=release,
                            updates=published_content("update", 3),
                            articles=published_content("article", 3))
 
@@ -77,6 +90,21 @@ def about():
 def health():
     get_db().execute("SELECT 1").fetchone()
     return {"status": "ok", "service": "3dprint.beer"}
+
+
+@bp.route("/downloads/<filename>")
+def download(filename):
+    if filename != RELEASE["filename"]:
+        abort(404)
+    target = Path(current_app.config["DOWNLOAD_FOLDER"]) / filename
+    if not target.is_file():
+        abort(404)
+    response = send_from_directory(
+        current_app.config["DOWNLOAD_FOLDER"], filename, as_attachment=True,
+        download_name=filename, conditional=True, max_age=3600,
+    )
+    response.headers["X-Checksum-SHA256"] = RELEASE["sha256"]
+    return response
 
 
 @bp.route("/robots.txt")

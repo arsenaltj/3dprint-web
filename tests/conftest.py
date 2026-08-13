@@ -17,6 +17,7 @@ def app():
         "SECRET_KEY": "test-secret",
         "DATABASE": database,
         "UPLOAD_FOLDER": os.path.join(temp_dir, "uploads"),
+        "DOWNLOAD_FOLDER": os.path.join(temp_dir, "downloads"),
         "SESSION_COOKIE_SECURE": False,
     })
     with app.app_context():

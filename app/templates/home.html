@@ -21,6 +21,33 @@
 
 <section class="marquee" aria-hidden="true"><div>ORCASLICER × AI · OPEN PROGRESS · PRACTICAL KNOWLEDGE · PRINTABLE MODELS · ORCASLICER × AI · OPEN PROGRESS · PRACTICAL KNOWLEDGE ·</div></section>
 
+<section class="release-band" id="download">
+  <div class="shell release-grid">
+    <div class="release-intro reveal">
+      <p class="kicker">PUBLIC BUILD / WINDOWS</p>
+      <span class="release-number">v0.1</span>
+      <h2>honorMaker<br><em>开放体验版。</em></h2>
+      <p>集成 OrcaSlicer AI 实验能力的 Windows x64 构建。下载后解压，先阅读包内说明，再启动环境检查与软件。</p>
+    </div>
+    <div class="release-card reveal">
+      <div class="release-card-head"><span>RELEASE ARTIFACT</span><span class="release-live">● AVAILABLE</span></div>
+      <div class="release-file"><span>ZIP</span><div><strong>{{ release.name }}</strong><small>{{ release.filename }}</small></div></div>
+      <dl class="release-facts">
+        <div><dt>系统</dt><dd>{{ release.platform }}</dd></div>
+        <div><dt>版本</dt><dd>{{ release.version }}</dd></div>
+        <div><dt>大小</dt><dd>{{ release.size }}</dd></div>
+      </dl>
+      {% if release.available %}
+      <a class="button release-download" href="{{ url_for('public.download', filename=release.filename) }}">下载 Windows 体验版 <span>↓</span></a>
+      {% else %}
+      <span class="button release-download disabled" aria-disabled="true">软件包正在同步</span>
+      {% endif %}
+      <div class="release-checksum"><span>SHA-256</span><code>{{ release.sha256 }}</code></div>
+      <p class="release-warning">开发体验版尚未进行数字签名，Windows 可能显示未知发布者提示；请仅从本站下载并核对校验值。</p>
+    </div>
+  </div>
+</section>
+
 <section class="shell section roadmap-preview">
   <div class="section-heading"><div><span class="index">01</span><p class="kicker">DEVELOPMENT PULSE</p><h2>不是路线图 PPT，<br>是正在发生的开发。</h2></div><a class="text-link" href="{{ url_for('public.progress') }}">完整路线图 →</a></div>
   <div class="roadmap-grid">
@@ -39,4 +66,3 @@
   <div class="timeline">{% for item in updates %}<article class="timeline-item reveal"><time>{{ (item.published_at or item.updated_at)[:10] }}</time><div><h3>{{ item.title }}</h3><p>{{ item.summary }}</p></div><span>↗</span></article>{% else %}<p>尚无公开动态。</p>{% endfor %}</div>
 </section>
 {% endblock %}
-

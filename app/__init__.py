@@ -11,6 +11,7 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
         DATABASE=str(data_dir / "3dprint-beer.sqlite3"),
         UPLOAD_FOLDER=str(data_dir / "uploads"),
+        DOWNLOAD_FOLDER=str(data_dir / "downloads"),
         MAX_CONTENT_LENGTH=8 * 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -22,6 +23,7 @@ def create_app(test_config=None):
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
+    Path(app.config["DOWNLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
 
     from . import admin, auth, db, public, seed
 
