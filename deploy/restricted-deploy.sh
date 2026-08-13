@@ -59,6 +59,7 @@ set -a
 source /etc/3dprint-beer.env
 set +a
 runuser -u www-data --preserve-environment -- "$release_dir/.venv/bin/flask" --app wsgi:app init-db
+chown -R www-data:www-data /var/lib/3dprint-beer
 systemctl restart 3dprint-beer.service
 for _ in {1..20}; do
     if curl --fail --silent http://127.0.0.1:8787/healthz >/dev/null; then
