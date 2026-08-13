@@ -25,7 +25,7 @@ $env:ADMIN_PASSWORD="replace-with-a-long-password"
 - `AGENTS.md` 是 Codex 的仓库工作规范；同事在自己的 Codex 中打开本仓库即可按同一规则工作。
 - 后台 `publisher` 可以直接维护文章、路线图和图片，但不能管理账号或查看审计日志。
 - `.github/workflows/`、`deploy/`、认证和数据库结构由仓库 owner 审核。
-- 只有合并到 `main` 的已审核代码能够触发受限生产部署；部署账号无普通交互式 SSH 权限。
+- 受限生产部署需要 owner 单独配置后才会启用；启用后也只有合并到 `main` 的已审核代码能够触发，部署账号没有普通交互式 SSH 权限。
 
 ## 生产边界
 

@@ -11,8 +11,8 @@ install -d -o www-data -g www-data -m 0750 /var/lib/3dprint-beer /var/lib/3dprin
 install -d -m 0700 /var/backups/3dprint-beer
 mkdir -p "$release_dir"
 tar -xzf "$release_archive" -C "$release_dir"
-python3 -m venv /opt/3dprint-beer/venv
-/opt/3dprint-beer/venv/bin/pip install --disable-pip-version-check -r "$release_dir/requirements.txt"
+python3 -m venv "$release_dir/.venv"
+"$release_dir/.venv/bin/pip" install --disable-pip-version-check -r "$release_dir/requirements.txt"
 ln -sfn "$release_dir" /opt/3dprint-beer/current
 chown -R root:root "$release_dir"
 chmod +x "$release_dir/deploy/backup.sh"
