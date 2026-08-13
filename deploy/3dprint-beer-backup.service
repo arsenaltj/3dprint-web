@@ -1,0 +1,8 @@
+[Unit]
+Description=Backup 3dprint.beer database and uploads
+
+[Service]
+Type=oneshot
+ExecStart=/opt/3dprint-beer/current/deploy/backup.sh
+Nice=10
+

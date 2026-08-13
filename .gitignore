@@ -1,0 +1,13 @@
+.venv/
+.tmp/*
+!.tmp/.gitkeep
+!.tmp/uploads/
+!.tmp/uploads/.gitkeep
+instance/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+*.sqlite3
+*.pem
+*.key

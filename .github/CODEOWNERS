@@ -1,0 +1,7 @@
+/.github/ @arsenaltj
+/deploy/ @arsenaltj
+/app/auth.py @arsenaltj
+/app/admin.py @arsenaltj
+/app/db.py @arsenaltj
+/app/schema.sql @arsenaltj
+/AGENTS.md @arsenaltj
