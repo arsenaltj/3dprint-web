@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  restart)
+    exec /usr/bin/systemctl restart 3dprint-beer.service
+    ;;
+  status)
+    exec /usr/bin/systemctl status 3dprint-beer.service --no-pager -l
+    ;;
+  logs)
+    exec /usr/bin/journalctl -u 3dprint-beer.service --no-pager -n 200
+    ;;
+  *)
+    echo "Usage: 3dprint-webctl {restart|status|logs}" >&2
+    exit 2
+    ;;
+esac

@@ -3,6 +3,12 @@ Description=Backup 3dprint.beer database and uploads
 
 [Service]
 Type=oneshot
-ExecStart=/opt/3dprint-beer/current/deploy/backup.sh
+User=web
+Group=web
+ExecStart=/srv/3dprint-beer/current/deploy/backup.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/3dprint-beer/data /srv/3dprint-beer/backups
 Nice=10
-

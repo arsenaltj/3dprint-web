@@ -29,10 +29,13 @@ $env:ADMIN_PASSWORD="replace-with-a-long-password"
 
 ## 生产边界
 
-- 应用：`/opt/3dprint-beer`
-- 数据：`/var/lib/3dprint-beer`
-- 备份：`/var/backups/3dprint-beer`
+- 协作工作区：`/home/web/3dprint-web`
+- 生产应用：`/srv/3dprint-beer`
+- 数据：`/srv/3dprint-beer/data`
+- 备份：`/srv/3dprint-beer/backups`
 - 内部监听：`127.0.0.1:8787`
 - 环境文件：`/etc/3dprint-beer.env`（root `0600`）
 
-部署通道只允许执行 root 安装的固定脚本 `deploy/restricted-deploy.sh`，不会授予 Caddy、SSH、防火墙或其他服务的修改权限。
+`web` 是站点专用账号，不属于 sudo 组。它只能通过 root 安装的 `3dprint-webctl` 重启或查看本站服务，不能修改 Caddy、SSH、防火墙或其他服务。
+
+在服务器修改后运行 `~/bin/deploy-3dprint-beer`：脚本会先测试、备份、创建不可变 release、切换并健康检查；失败时自动回滚。
