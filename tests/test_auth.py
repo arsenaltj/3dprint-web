@@ -14,7 +14,7 @@ def test_login_and_logout(client, csrf):
         "csrf_token": csrf, "username": "admin", "password": "correct-horse-battery-staple"
     }, follow_redirects=True)
     assert response.status_code == 200
-    assert "?????" in response.text
+    assert "内容控制台" in response.text
     with client.session_transaction() as session:
         token = session["csrf_token"]
     response = client.post("/admin/logout", data={"csrf_token": token})
@@ -38,4 +38,4 @@ def test_disabled_user_cannot_login(app, client, csrf):
     response = client.post("/admin/login", data={
         "csrf_token": csrf, "username": "disabled", "password": "disabled-user-password",
     }, follow_redirects=True)
-    assert "?????????" in response.text
+    assert "用户名或密码不正确" in response.text

@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c100f">
-  <meta name="description" content="3D ?????OrcaSlicer ???????? AI ???">
+  <meta name="description" content="3D 打印知识、OrcaSlicer 开发进度与可打印 AI 实践。">
   <title>{% block title %}3DPRINT.BEER{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   <script defer src="{{ url_for('static', filename='js/site.js') }}"></script>
 </head>
 <body class="{% if g.user %}admin-mode{% endif %}">
-  <a class="skip-link" href="#main">????</a>
+  <a class="skip-link" href="#main">跳到正文</a>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('public.home') }}" aria-label="3DPRINT.BEER ??">
+    <a class="brand" href="{{ url_for('public.home') }}" aria-label="3DPRINT.BEER 首页">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 11h24M8 17h24M12 23h16M15 29h10"/><path d="M6 6h28v28H6z"/></svg>
       <span>3DPRINT<em>.BEER</em></span>
     </a>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">??</button>
-    <nav id="site-nav" class="site-nav" aria-label="???">
-      <a href="{{ url_for('public.progress') }}">????</a>
-      <a href="{{ url_for('public.knowledge') }}">???</a>
-      <a href="{{ url_for('public.about') }}">??</a>
-      {% if g.user %}<a class="admin-link" href="{{ url_for('admin.dashboard') }}">???</a>{% endif %}
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+    <nav id="site-nav" class="site-nav" aria-label="主导航">
+      <a href="{{ url_for('public.progress') }}">开发进度</a>
+      <a href="{{ url_for('public.knowledge') }}">知识库</a>
+      <a href="{{ url_for('public.about') }}">关于</a>
+      {% if g.user %}<a class="admin-link" href="{{ url_for('admin.dashboard') }}">控制台</a>{% endif %}
     </nav>
   </header>
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -30,7 +30,7 @@
   <main id="main">{% block content %}{% endblock %}</main>
   <footer class="site-footer">
     <div><span class="status-dot"></span>BUILDING IN PUBLIC</div>
-    <p>??????????<span>? 2026 3DPRINT.BEER</span></p>
+    <p>把每一层都打印清楚。<span>© 2026 3DPRINT.BEER</span></p>
   </footer>
 </body>
 </html>

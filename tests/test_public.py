@@ -11,7 +11,7 @@ def test_health(client):
 def test_home_renders(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "???" in response.text
+    assert "让想法" in response.text
 
 
 def test_public_query_hides_drafts_and_private_content(app, client):
@@ -19,15 +19,15 @@ def test_public_query_hides_drafts_and_private_content(app, client):
         db = get_db()
         db.executemany(
             "INSERT INTO content (kind,slug,title,status,visibility) VALUES ('article',?,?,?,?)",
-            [("published", "????", "published", "public"),
-             ("draft", "????", "draft", "public"),
-             ("private", "????", "published", "private")],
+            [("published", "公开文章", "published", "public"),
+             ("draft", "草稿文章", "draft", "public"),
+             ("private", "私有文章", "published", "private")],
         )
         db.commit()
     response = client.get("/knowledge")
-    assert "????" in response.text
-    assert "????" not in response.text
-    assert "????" not in response.text
+    assert "公开文章" in response.text
+    assert "草稿文章" not in response.text
+    assert "私有文章" not in response.text
     assert client.get("/knowledge/draft").status_code == 404
     assert client.get("/knowledge/private").status_code == 404
 
@@ -40,9 +40,9 @@ def test_markdown_removes_unsafe_html():
 
 
 def test_markdown_allows_local_media_images():
-    rendered = str(render_markdown("![???](/media/example.png)"))
+    rendered = str(render_markdown("![第一层](/media/example.png)"))
     assert 'src="/media/example.png"' in rendered
-    assert 'alt="???"' in rendered
+    assert 'alt="第一层"' in rendered
 
 
 def test_robots_blocks_admin(client):

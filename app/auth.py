@@ -70,14 +70,14 @@ def login():
         # Caddy is the only network peer because Gunicorn listens on loopback.
         ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
         if _rate_limited(ip):
-            flash("???????????????", "error")
+            flash("登录尝试过多，请五分钟后再试。", "error")
             return render_template("auth/login.html"), 429
         user = get_db().execute(
             "SELECT * FROM admin_users WHERE username=? AND enabled=1", (request.form.get("username", ""),)
         ).fetchone()
         if user is None or not check_password_hash(user["password_hash"], request.form.get("password", "")):
             _login_attempts[ip].append(time.monotonic())
-            flash("??????????", "error")
+            flash("用户名或密码不正确。", "error")
         else:
             _login_attempts.pop(ip, None)
             session.clear()

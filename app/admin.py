@@ -12,10 +12,10 @@ from .db import get_db
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 CONTENT_KINDS = {
-    "article": "????",
-    "update": "????",
-    "document": "????",
-    "internal": "????",
+    "article": "知识文章",
+    "update": "开发动态",
+    "document": "项目文档",
+    "internal": "内部记录",
 }
 IMAGE_SIGNATURES = {
     "image/png": (b"\x89PNG\r\n\x1a\n",),
@@ -43,11 +43,11 @@ def _content_from_form():
     title = request.form.get("title", "").strip()
     slug = normalize_slug(request.form.get("slug", ""))
     if kind not in CONTENT_KINDS or not title or not slug:
-        raise ValueError("???????????????")
+        raise ValueError("类型、标题和英文路径不能为空。")
     status = request.form.get("status", "draft")
     visibility = request.form.get("visibility", "public")
     if status not in {"draft", "published"} or visibility not in {"public", "private"}:
-        raise ValueError("???????")
+        raise ValueError("内容状态无效。")
     return {
         "kind": kind,
         "slug": slug,
@@ -66,15 +66,15 @@ def _content_from_form():
 def _roadmap_from_form():
     title = request.form.get("title", "").strip()
     if not title:
-        raise ValueError("?????????")
+        raise ValueError("阶段名称不能为空。")
     try:
         progress = int(request.form.get("progress", "0"))
         sort_order = int(request.form.get("sort_order", "0"))
     except ValueError as error:
-        raise ValueError("???????????") from error
+        raise ValueError("进度和排序必须是数字。") from error
     status = request.form.get("status", "planned")
     if not 0 <= progress <= 100 or status not in {"planned", "active", "done", "paused"}:
-        raise ValueError("???????????")
+        raise ValueError("路线图状态或进度无效。")
     return {
         "title": title,
         "goal": request.form.get("goal", "").strip(),
@@ -121,10 +121,10 @@ def content_create():
             )
             _audit("create", "content", cursor.lastrowid, item["title"])
             get_db().commit()
-            flash("??????", "success")
+            flash("内容已创建。", "success")
             return redirect(url_for("admin.content_list"))
         except (ValueError, sqlite3.IntegrityError) as error:
-            flash("????????????????????" if isinstance(error, sqlite3.IntegrityError) else str(error), "error")
+            flash("无法保存：路径可能重复，或必填项不完整。" if isinstance(error, sqlite3.IntegrityError) else str(error), "error")
     return render_template("admin/content_form.html", item=None, kinds=CONTENT_KINDS)
 
 
@@ -150,10 +150,10 @@ def content_edit(item_id):
             )
             _audit("update", "content", item_id, item["title"])
             db.commit()
-            flash("??????", "success")
+            flash("内容已保存。", "success")
             return redirect(url_for("admin.content_list"))
         except (ValueError, sqlite3.IntegrityError) as error:
-            flash("????????????" if isinstance(error, sqlite3.IntegrityError) else str(error), "error")
+            flash("无法保存：路径可能重复。" if isinstance(error, sqlite3.IntegrityError) else str(error), "error")
     return render_template("admin/content_form.html", item=current, kinds=CONTENT_KINDS)
 
 
@@ -166,7 +166,7 @@ def content_delete(item_id):
     db.execute("DELETE FROM content WHERE id=?", (item_id,))
     _audit("delete", "content", item_id, item["title"] if item else "")
     db.commit()
-    flash("??????", "success")
+    flash("内容已删除。", "success")
     return redirect(url_for("admin.content_list"))
 
 
@@ -190,7 +190,7 @@ def roadmap_create():
             )
             _audit("create", "roadmap", cursor.lastrowid, item["title"])
             get_db().commit()
-            flash("?????????", "success")
+            flash("路线图阶段已创建。", "success")
             return redirect(url_for("admin.roadmap_list"))
         except ValueError as error:
             flash(str(error), "error")
@@ -215,7 +215,7 @@ def roadmap_edit(item_id):
             )
             _audit("update", "roadmap", item_id, item["title"])
             db.commit()
-            flash("???????", "success")
+            flash("路线图已保存。", "success")
             return redirect(url_for("admin.roadmap_list"))
         except ValueError as error:
             flash(str(error), "error")
@@ -231,7 +231,7 @@ def roadmap_delete(item_id):
     db.execute("DELETE FROM roadmap WHERE id=?", (item_id,))
     _audit("delete", "roadmap", item_id, item["title"] if item else "")
     db.commit()
-    flash("?????????", "success")
+    flash("路线图阶段已删除。", "success")
     return redirect(url_for("admin.roadmap_list"))
 
 
@@ -245,17 +245,17 @@ def settings():
         current_password = request.form.get("current_password", "")
         new_password = request.form.get("new_password", "")
         if not check_password_hash(user["password_hash"], current_password):
-            flash("????????", "error")
+            flash("当前密码不正确。", "error")
         elif len(new_password) < 12:
-            flash("??????? 12 ????", "error")
+            flash("新密码至少需要 12 个字符。", "error")
         elif new_password != request.form.get("confirm_password", ""):
-            flash("????????????", "error")
+            flash("两次输入的新密码不一致。", "error")
         else:
             db.execute("UPDATE admin_users SET password_hash=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
                        (generate_password_hash(new_password), g.user["id"]))
             _audit("password_change", "user", g.user["id"], g.user["username"])
             db.commit()
-            flash("??????", "success")
+            flash("密码已更新。", "success")
             return redirect(url_for("admin.settings"))
     return render_template("admin/settings.html")
 
@@ -277,12 +277,12 @@ def media():
         validate_csrf()
         uploaded = request.files.get("image")
         if not uploaded or not uploaded.filename:
-            flash("????????", "error")
+            flash("请选择图片文件。", "error")
         else:
             data = uploaded.read()
             mime_type = uploaded.mimetype
             if not data or len(data) > current_app.config["MAX_CONTENT_LENGTH"] or not _valid_image(data, mime_type):
-                flash("??? 8 MB ??? JPEG?PNG ? WebP ???", "error")
+                flash("只允许 8 MB 以内的 JPEG、PNG 或 WebP 图片。", "error")
             else:
                 filename = uuid.uuid4().hex + IMAGE_EXTENSIONS[mime_type]
                 target = Path(current_app.config["UPLOAD_FOLDER"]) / filename
@@ -293,7 +293,7 @@ def media():
                 )
                 _audit("upload", "media", db.execute("SELECT last_insert_rowid()").fetchone()[0], uploaded.filename)
                 db.commit()
-                flash("????????? Markdown ?????", "success")
+                flash("图片已上传，可复制 Markdown 地址使用。", "success")
                 return redirect(url_for("admin.media"))
     rows = db.execute("SELECT * FROM media ORDER BY created_at DESC, id DESC").fetchall()
     return render_template("admin/media.html", rows=rows)
@@ -312,7 +312,7 @@ def media_delete(item_id):
     db.execute("DELETE FROM media WHERE id=?", (item_id,))
     _audit("delete", "media", item_id, item["original_name"])
     db.commit()
-    flash("??????", "success")
+    flash("图片已删除。", "success")
     return redirect(url_for("admin.media"))
 
 
@@ -326,11 +326,11 @@ def users():
         password = request.form.get("password", "")
         role = request.form.get("role", "publisher")
         if not username or len(username) > 64 or not username.replace("-", "").replace("_", "").isalnum():
-            flash("?????????????????????", "error")
+            flash("用户名只能包含字母、数字、连字符和下划线。", "error")
         elif len(password) < 12:
-            flash("???????? 12 ????", "error")
+            flash("初始密码至少需要 12 个字符。", "error")
         elif role not in {"owner", "publisher"}:
-            flash("?????", "error")
+            flash("角色无效。", "error")
         else:
             try:
                 cursor = db.execute(
@@ -339,10 +339,10 @@ def users():
                 )
                 _audit("create", "user", cursor.lastrowid, f"{username} ({role})")
                 db.commit()
-                flash("????????????????????", "success")
+                flash("账号已创建，请安全地把初始密码交给同事。", "success")
                 return redirect(url_for("admin.users"))
             except sqlite3.IntegrityError:
-                flash("????????", "error")
+                flash("该用户名已存在。", "error")
     rows = db.execute(
         "SELECT id,username,role,enabled,created_at,last_login_at FROM admin_users ORDER BY id"
     ).fetchall()
@@ -363,7 +363,7 @@ def user_toggle(user_id):
     db.execute("UPDATE admin_users SET enabled=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", (enabled, user_id))
     _audit("enable" if enabled else "disable", "user", user_id, user["username"])
     db.commit()
-    flash("????????", "success")
+    flash("账号状态已更新。", "success")
     return redirect(url_for("admin.users"))
 
 

@@ -10,20 +10,20 @@ def token(client):
 def test_create_edit_and_delete_content(app, auth_client):
     response = auth_client.post("/admin/content/new", data={
         "csrf_token": token(auth_client), "kind": "article", "slug": "test-guide",
-        "title": "????", "summary": "??", "body": "## ??", "status": "published",
+        "title": "测试指南", "summary": "摘要", "body": "## 正文", "status": "published",
         "visibility": "public", "featured": "1",
     })
     assert response.status_code == 302
-    assert "????" in auth_client.get("/knowledge").text
+    assert "测试指南" in auth_client.get("/knowledge").text
     with app.app_context():
         item_id = get_db().execute("SELECT id FROM content WHERE slug='test-guide'").fetchone()[0]
     response = auth_client.post(f"/admin/content/{item_id}/edit", data={
         "csrf_token": token(auth_client), "kind": "article", "slug": "test-guide",
-        "title": "????", "summary": "??", "body": "??", "status": "draft",
+        "title": "更新指南", "summary": "摘要", "body": "正文", "status": "draft",
         "visibility": "public",
     })
     assert response.status_code == 302
-    assert "????" not in auth_client.get("/knowledge").text
+    assert "更新指南" not in auth_client.get("/knowledge").text
     response = auth_client.post(f"/admin/content/{item_id}/delete", data={"csrf_token": token(auth_client)})
     assert response.status_code == 302
     with app.app_context():
@@ -32,13 +32,13 @@ def test_create_edit_and_delete_content(app, auth_client):
 
 def test_create_roadmap_and_hide_from_public(app, auth_client):
     response = auth_client.post("/admin/roadmap/new", data={
-        "csrf_token": token(auth_client), "title": "????", "goal": "????",
+        "csrf_token": token(auth_client), "title": "隐私阶段", "goal": "内部目标",
         "status": "active", "progress": "25", "sort_order": "1",
     })
     assert response.status_code == 302
-    assert "????" not in auth_client.get("/progress").text
+    assert "隐私阶段" not in auth_client.get("/progress").text
     with app.app_context():
-        row = get_db().execute("SELECT * FROM roadmap WHERE title='????'").fetchone()
+        row = get_db().execute("SELECT * FROM roadmap WHERE title='隐私阶段'").fetchone()
         assert row["is_public"] == 0
 
 
@@ -47,7 +47,7 @@ def test_password_change_requires_current_password(auth_client):
         "csrf_token": token(auth_client), "current_password": "wrong",
         "new_password": "a-secure-new-password", "confirm_password": "a-secure-new-password",
     }, follow_redirects=True)
-    assert "???????" in response.text
+    assert "当前密码不正确" in response.text
 
 
 def test_media_upload_checks_magic_bytes_and_serves_image(app, auth_client):
@@ -55,7 +55,7 @@ def test_media_upload_checks_magic_bytes_and_serves_image(app, auth_client):
         "csrf_token": token(auth_client),
         "image": (BytesIO(b"not an image"), "fake.png", "image/png"),
     }, content_type="multipart/form-data", follow_redirects=True)
-    assert "???" in response.text
+    assert "只允许" in response.text
     png = b"\x89PNG\r\n\x1a\n" + b"test-image-data"
     response = auth_client.post("/admin/media", data={
         "csrf_token": token(auth_client),
@@ -73,11 +73,11 @@ def test_media_upload_checks_magic_bytes_and_serves_image(app, auth_client):
 def test_publisher_can_publish_but_cannot_manage_users(publisher_client):
     response = publisher_client.post("/admin/content/new", data={
         "csrf_token": token(publisher_client), "kind": "article", "slug": "publisher-post",
-        "title": "??????", "summary": "??", "body": "??",
+        "title": "同事发布文章", "summary": "摘要", "body": "正文",
         "status": "published", "visibility": "public",
     })
     assert response.status_code == 302
-    assert "??????" in publisher_client.get("/knowledge").text
+    assert "同事发布文章" in publisher_client.get("/knowledge").text
     assert publisher_client.get("/admin/users").status_code == 403
     assert publisher_client.get("/admin/audit").status_code == 403
 
